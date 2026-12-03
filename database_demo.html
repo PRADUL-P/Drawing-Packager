@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUDARP — Project Database Demo</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: rgba(17, 24, 39, 0.85);
+      --surface: rgba(23, 32, 51, 0.92);
+      --border: #1e293b;
+      --border-soft: #24334a;
+      --text-head: #f8fafc;
+      --text-body: #e2e8f0;
+      --text-muted: #94a3b8;
+      --input-bg: #0b101b;
+      --blue: #3b82f6;
+      --blue-hover: #2563eb;
+      --green: #10b981;
+      --green-hover: #059669;
+      --amber: #f59e0b;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg: #eef2f6;
+      --card: rgba(255, 255, 255, 0.9);
+      --surface: #f8fafc;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text-head: #0f172a;
+      --text-body: #1e293b;
+      --text-muted: #475569;
+      --input-bg: #ffffff;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --green: #059669;
+      --green-hover: #047857;
+      --amber: #d97706;
+      --shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text-body);
+      min-height: 100vh;
+      padding: 22px 26px;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .app-shell { max-width: 1220px; margin: 0 auto; }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 20px; font-weight: 700; color: var(--text-head); }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 940px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 8px 13px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-head);
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover { border-color: var(--blue); }
+
+    .btn-blue {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .btn-blue:hover { background: var(--blue-hover); border-color: var(--blue-hover); }
+
+    .btn-green {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 16px;
+      width: 100%;
+    }
+    .btn-green:hover { background: var(--green-hover); border-color: var(--green-hover); }
+
+    .btn-exe {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border: none;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 12px 16px;
+      width: 100%;
+    }
+    .btn-exe:hover { opacity: 0.92; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      color: var(--text-body);
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tbody tr { cursor: pointer; transition: background 0.12s; }
+    tbody tr:hover { background: rgba(59, 130, 246, 0.08); }
+    tbody tr.active { background: rgba(59, 130, 246, 0.18); }
+    tbody tr.active td:first-child { box-shadow: inset 3px 0 0 var(--blue); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-rev { background: rgba(59, 130, 246, 0.18); color: var(--blue); }
+    .badge-ok { background: rgba(16, 185, 129, 0.18); color: var(--green); }
+    .badge-wait { background: rgba(245, 158, 11, 0.18); color: var(--amber); }
+
+    .mono { font-family: Consolas, "Courier New", monospace; font-size: 11.5px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text-head);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .field input:focus { border-color: var(--blue); }
+
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .info-preview {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--text-head);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 6px;
+      white-space: pre-wrap;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .status-bar {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .add-bar {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      display: none;
+    }
+
+    .add-bar.open { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <div class="header">
+      <div class="brand">
+        <span style="font-size: 24px;">🗄️</span>
+        <h1>LUDARP Project Database</h1>
+        <span class="pill">METHODOLOGY DEMO</span>
+      </div>
+      <div class="header-actions">
+        <button onclick="resetDemoData()">🔄 Reset Demo</button>
+        <button id="btnTheme" onclick="toggleTheme()">☀️ Light Mode</button>
+      </div>
+    </div>
+
+    <!-- MAIN 2-COLUMN WORKSPACE -->
+    <div class="main-grid">
+      <!-- LEFT: DATABASE TABLE -->
+      <div class="card">
+        <div class="section-title">
+          <span>1. Project &amp; Drawing Database</span>
+          <button class="btn-blue" onclick="toggleAddForm()">+ Add Drawing</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Client No</th>
+                <th>Project</th>
+                <th>Drawing No</th>
+                <th>Rev</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="dbTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- ADD NEW RECORD FORM -->
+        <div id="addForm" class="add-bar">
+          <div class="section-title" style="margin-bottom: 8px;">Add New Drawing Record</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Client No</label>
+              <input id="newClient" placeholder="e.g. CL-3099_BETA" />
+            </div>
+            <div class="field">
+              <label>Project Name</label>
+              <input id="newProject" placeholder="e.g. River Bridge" />
+            </div>
+            <div class="field">
+              <label>Drawing No</label>
+              <input id="newDrawing" placeholder="e.g. RB-STR-301" />
+            </div>
+          </div>
+          <div class="form-grid" style="grid-template-columns: 1fr 2fr auto; align-items: end;">
+            <div class="field">
+              <label>Revision</label>
+              <input id="newRev" value="R00" />
+            </div>
+            <div class="field">
+              <label>Designated 00share Path</label>
+              <input id="newPath" placeholder="Z:\Projects\River_Bridge\RB-STR-301\00share" />
+            </div>
+            <button class="btn-blue" style="height: 35px;" onclick="addRecord()">Save</button>
+          </div>
+        </div>
+
+        <!-- SIMPLE 3-STEP METHODOLOGY -->
+        <div class="box" style="margin-top: 14px; margin-bottom: 0;">
+          <div class="section-title" style="margin-bottom: 6px;">Simple Working Methodology</div>
+          <div style="font-size: 12.5px; line-height: 1.65; color: var(--text-body);">
+            <strong>1. Select Drawing:</strong> Pick a project &amp; drawing from the database table.<br />
+            <strong>2. Generate <code>info.txt</code>:</strong> Database creates <code>info.txt</code> inside the drawing's <code>00share</code> folder.<br />
+            <strong>3. Place Files &amp; Run Packager:</strong> Open <code>00share</code>, place your <code>.pdf</code> &amp; <code>.dwg</code>, and run <strong>LUDARP Drawing Packager.exe</strong> to auto-create all 6 files.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: SELECTED DRAWING, 00SHARE & INFO.TXT -->
+      <div class="card">
+        <div class="section-title">
+          <span>2. Selected Drawing &amp; 00share Handoff</span>
+          <span id="folderBadge" class="badge badge-wait">No PC Folder Connected</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Client Number</label>
+            <input id="editClient" oninput="updateSelectedFromInputs()" />
+          </div>
+          <div class="field">
+            <label>Project Drawing No</label>
+            <input id="editDrawing" oninput="updateSelectedFromInputs()" />
+          </div>
+          <div class="field">
+            <label>Revision</label>
+            <input id="editRev" oninput="updateSelectedFromInputs()" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom: 12px;">
+          <label>Designated 00share Folder Path</label>
+          <input id="editPath" class="mono" oninput="updateSelectedFromInputs()" />
+        </div>
+
+        <!-- LATEST INFO.TXT FORMAT PREVIEW -->
+        <div class="box">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 11px; font-weight: 700; color: var(--text-muted);">LATEST info.txt FORMAT (AUTO-GENERATED)</span>
+            <button style="padding: 3px 9px; font-size: 11px;" onclick="copyInfoTxt()">📋 Copy</button>
+          </div>
+          <div id="infoPreview" class="info-preview"></div>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="btn-row">
+          <button onclick="connectShareFolder()">📂 Select / Open 00share Folder</button>
+          <button class="btn-blue" onclick="createInfoTxt()">📄 Create info.txt in 00share</button>
+        </div>
+
+        <button class="btn-green" onclick="createInfoTxt()" style="margin-bottom: 10px;">
+          ✅ Generate info.txt &amp; Prepare 00share for Export
+        </button>
+
+        <button class="btn-exe" onclick="launchPackagerExe()">
+          🚀 Load in LUDARP Drawing Packager (.exe)
+        </button>
+
+        <div id="statusMsg" class="status-bar">
+          Ready. Select a drawing and click "Create info.txt in 00share".
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_RECORDS = [
+      {
+        id: 1,
+        clientNo: "CL-1042_ACME_INFRA",
+        project: "Metro Terminal Phase 2",
+        drawingNo: "MT-STR-101",
+        rev: "R01",
+        path: "Z:\\Projects\\Metro_Terminal\\MT-STR-101\\00share",
+        status: "Ready"
+      },
+      {
+        id: 2,
+        clientNo: "CL-1042_ACME_INFRA",
+        project: "Metro Terminal Phase 2",
+        drawingNo: "MT-STR-102",
+        rev: "R00",
+        path: "Z:\\Projects\\Metro_Terminal\\MT-STR-102\\00share",
+        status: "Ready"
+      },
+      {
+        id: 3,
+        clientNo: "CL-2088_APEX_DEV",
+        project: "Skyline Commercial Tower",
+        drawingNo: "SK-ARC-201",
+        rev: "REV-A",
+        path: "Z:\\Projects\\Skyline_Tower\\SK-ARC-201\\00share",
+        status: "Ready"
+      }
+    ];
+
+    let records = loadRecords();
+    let selectedId = records[0]?.id || null;
+    let connectedDirHandle = null;
+
+    function loadRecords() {
+      try {
+        const saved = localStorage.getItem("ludarp_simple_db_v1");
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_RECORDS));
+    }
+
+    function saveRecords() {
+      try {
+        localStorage.setItem("ludarp_simple_db_v1", JSON.stringify(records));
+      } catch (e) {}
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem("ludarp_simple_db_v1");
+      records = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
+      selectedId = records[0].id;
+      renderTable();
+      loadSelected();
+      setStatus("Demo database reset.", "var(--text-muted)");
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", isDark ? "light" : "dark");
+      document.getElementById("btnTheme").textContent = isDark ? "🌙 Dark Mode" : "☀️ Light Mode";
+    }
+
+    function toggleAddForm() {
+      document.getElementById("addForm").classList.toggle("open");
+    }
+
+    function addRecord() {
+      const clientNo = document.getElementById("newClient").value.trim();
+      const project = document.getElementById("newProject").value.trim();
+      const drawingNo = document.getElementById("newDrawing").value.trim();
+      const rev = document.getElementById("newRev").value.trim() || "R00";
+      const path = document.getElementById("newPath").value.trim() || `Z:\\Projects\\${project.replace(/\s+/g, "_")}\\${drawingNo}\\00share`;
+
+      if (!clientNo || !project || !drawingNo) {
+        alert("Please enter Client No, Project Name, and Drawing No.");
+        return;
+      }
+
+      const newRec = {
+        id: Date.now(),
+        clientNo,
+        project,
+        drawingNo,
+        rev,
+        path,
+        status: "Ready"
+      };
+      records.push(newRec);
+      selectedId = newRec.id;
+      saveRecords();
+      toggleAddForm();
+      renderTable();
+      loadSelected();
+      setStatus(`Added ${drawingNo} to database.`, "var(--green)");
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("dbTableBody");
+      tbody.innerHTML = "";
+      records.forEach(r => {
+        const tr = document.createElement("tr");
+        if (r.id === selectedId) tr.className = "active";
+        tr.onclick = () => {
+          selectedId = r.id;
+          renderTable();
+          loadSelected();
+        };
+        const badgeClass = r.status.startsWith("info.txt") ? "badge-ok" : "badge-wait";
+        tr.innerHTML = `
+          <td class="mono">${escapeHtml(r.clientNo)}</td>
+          <td>${escapeHtml(r.project)}</td>
+          <td><strong>${escapeHtml(r.drawingNo)}</strong></td>
+          <td><span class="badge badge-rev">${escapeHtml(r.rev)}</span></td>
+          <td><span class="badge ${badgeClass}">${escapeHtml(r.status)}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function getSelected() {
+      return records.find(r => r.id === selectedId);
+    }
+
+    function loadSelected() {
+      const r = getSelected();
+      if (!r) return;
+      document.getElementById("editClient").value = r.clientNo;
+      document.getElementById("editDrawing").value = r.drawingNo;
+      document.getElementById("editRev").value = r.rev;
+      document.getElementById("editPath").value = r.path;
+      updateInfoPreview(r);
+    }
+
+    function updateSelectedFromInputs() {
+      const r = getSelected();
+      if (!r) return;
+      r.clientNo = document.getElementById("editClient").value.trim();
+      r.drawingNo = document.getElementById("editDrawing").value.trim();
+      r.rev = document.getElementById("editRev").value.trim();
+      r.path = document.getElementById("editPath").value.trim();
+      saveRecords();
+      renderTable();
+      updateInfoPreview(r);
+    }
+
+    function buildInfoTxtContent(r) {
+      const client = sanitize(r.clientNo) || "CLIENT";
+      const d = sanitize(r.drawingNo) || "DRAWING";
+      const rev = sanitize(r.rev);
+      const project = rev ? `${d}_${rev}` : d;
+      return `Client: ${client}\nProject: ${project}\n`;
+    }
+
+    function updateInfoPreview(r) {
+      document.getElementById("infoPreview").textContent = buildInfoTxtContent(r).trimEnd();
+    }
+
+    function copyInfoTxt() {
+      const r = getSelected();
+      if (!r) return;
+      navigator.clipboard?.writeText(buildInfoTxtContent(r));
+      setStatus("Copied info.txt content to clipboard.", "var(--blue)");
+    }
+
+    async function connectShareFolder() {
+      if (!window.showDirectoryPicker) {
+        alert("Please open this page in Chrome or Microsoft Edge to pick a local 00share folder directly.");
+        return;
+      }
+      try {
+        connectedDirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+        const badge = document.getElementById("folderBadge");
+        badge.textContent = `Connected: ${connectedDirHandle.name}`;
+        badge.className = "badge badge-ok";
+        setStatus(`Connected to local folder '${connectedDirHandle.name}'. Ready to write info.txt!`, "var(--green)");
+      } catch (e) {}
+    }
+
+    async function createInfoTxt() {
+      const r = getSelected();
+      if (!r) return;
+      const content = buildInfoTxtContent(r);
+
+      if (connectedDirHandle) {
+        try {
+          let targetDir = connectedDirHandle;
+          if (connectedDirHandle.name.toLowerCase() !== "00share") {
+            targetDir = await connectedDirHandle.getDirectoryHandle("00share", { create: true });
+          }
+          const fh = await targetDir.getFileHandle("info.txt", { create: true });
+          const writable = await fh.createWritable();
+          await writable.write(content);
+          await writable.close();
+
+          r.status = "info.txt Ready";
+          saveRecords();
+          renderTable();
+          setStatus(`✅ Created info.txt inside '${targetDir.name}/'. Place your PDF & DWG there and drop into LUDARP Drawing Packager.exe!`, "var(--green)");
+          return;
+        } catch (err) {
+          alert("Could not write to selected folder: " + err.message);
+        }
+      }
+
+      // Fallback: download info.txt so user can save it to 00share
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "info.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+
+      r.status = "info.txt Ready";
+      saveRecords();
+      renderTable();
+      setStatus("✅ Downloaded info.txt. Save it in your 00share folder with your PDF & DWG, then drop into the .exe!", "var(--green)");
+    }
+
+    function launchPackagerExe() {
+      const r = getSelected();
+      if (!r) return;
+      const folderPath = r.path || "00share";
+      // Generate a 1-click Windows .bat launcher that opens LUDARP Drawing Packager.exe
+      const batContent = `@echo off\r\necho Opening LUDARP Drawing Packager and 00share folder...\r\nstart "" "LUDARP Drawing Packager.exe"\r\nif exist "${folderPath}" start "" "${folderPath}"\r\n`;
+      const blob = new Blob([batContent], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Launch_Packager_${sanitize(r.drawingNo)}.bat`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      setStatus(`🚀 Downloaded launcher for ${r.drawingNo}. Place it next to LUDARP Drawing Packager.exe, or drag your 00share folder directly onto the .exe!`, "var(--blue)");
+    }
+
+    function setStatus(msg, color) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = msg;
+      el.style.color = color || "var(--text-muted)";
+    }
+
+    function sanitize(s) {
+      return (s || "").replace(/[<>:"/\\|?*]/g, "").trim();
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    renderTable();
+    loadSelected();
+  </script>
+</body>
+</html>

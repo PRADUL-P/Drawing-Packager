@@ -75,7 +75,16 @@ def load_config():
         "recent_projects": [],
         "include_date": True,
         "auto_pack_on_drop": True,
-        "theme": "Dark"
+        "theme": "Dark",
+        "date_format": "%Y-%m-%d",
+        "date_separator": "_",
+        "auto_open_output": True,
+        "default_mode": "CAD + PDF",
+        "use_custom_output": False,
+        "custom_output_folder": "",
+        "use_default_input": False,
+        "default_input_folder": "",
+        "batch_mode": False
     }
     if os.path.exists(CONFIG_FILE):
         try:
@@ -254,6 +263,250 @@ class FileDetector:
         return zip_file, pdf_file, dwg_file
 
 
+# ================= SETTINGS DIALOG =================
+
+DATE_FORMAT_OPTIONS = {
+    "DD-MM-YYYY  (e.g. 03-12-2026)": "%d-%m-%Y",
+    "YYYY-MM-DD  (e.g. 2026-12-03)": "%Y-%m-%d",
+    "DD_MM_YYYY  (e.g. 03_12_2026)": "%d_%m_%Y",
+    "YYYYMMDD    (e.g. 20261203)": "%Y%m%d",
+    "DD-MM-YY    (e.g. 03-12-26)": "%d-%m-%y",
+    "DD.MM.YYYY  (e.g. 03.12.2026)": "%d.%m.%Y",
+}
+
+
+class SettingsDialog(ctk.CTkToplevel):
+    """Modal settings page for fixing date format and naming preferences."""
+
+    def __init__(self, parent, current_fmt, current_sep, auto_open, default_mode,
+                 use_custom_out, custom_out_dir, use_def_in, def_in_dir,
+                 on_save, on_clear_history):
+        super().__init__(parent)
+        self.on_save = on_save
+        self.on_clear_history = on_clear_history
+        self.title("Settings — Date & Packager Preferences")
+        self.geometry("500x610")
+        self.resizable(False, False)
+        self.configure(fg_color=CANVAS_BG)
+        self.transient(parent)
+        self.grab_set()
+
+        card = ctk.CTkFrame(
+            self, fg_color=GLASS_CARD,
+            border_color=GLASS_BORDER, border_width=1.5,
+            corner_radius=14
+        )
+        card.pack(fill="both", expand=True, padx=18, pady=18)
+
+        inner = ctk.CTkFrame(card, fg_color="transparent")
+        inner.pack(fill="both", expand=True, padx=18, pady=16)
+
+        ctk.CTkLabel(
+            inner, text="⚙️  PACKAGER SETTINGS",
+            font=ctk.CTkFont(family="Segoe UI", size=13, weight="bold"),
+            text_color=TEXT_HEAD
+        ).pack(anchor="w", pady=(0, 12))
+
+        # 1. Date Format
+        ctk.CTkLabel(
+            inner, text="DATE FORMAT (For Client Package Filenames)",
+            font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold"),
+            text_color=TEXT_MUTED
+        ).pack(anchor="w", pady=(0, 4))
+
+        reverse_map = {v: k for k, v in DATE_FORMAT_OPTIONS.items()}
+        initial_label = reverse_map.get(current_fmt, list(DATE_FORMAT_OPTIONS.keys())[1])
+        self.fmt_var = ctk.StringVar(value=initial_label)
+
+        self.fmt_menu = ctk.CTkOptionMenu(
+            inner, variable=self.fmt_var, values=list(DATE_FORMAT_OPTIONS.keys()),
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
+            fg_color=GLASS_SURFACE, text_color=TEXT_HEAD,
+            button_color=SURFACE_BORDER, button_hover_color=GLASS_BORDER,
+            dropdown_fg_color=GLASS_SURFACE, dropdown_text_color=TEXT_HEAD,
+            dropdown_hover_color=SURFACE_BORDER,
+            corner_radius=8, height=34,
+            command=lambda _: self.update_live_preview()
+        )
+        self.fmt_menu.pack(fill="x", pady=(0, 10))
+
+        # 2. Separator
+        ctk.CTkLabel(
+            inner, text="SEPARATOR BETWEEN CLIENT NAME & DATE",
+            font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold"),
+            text_color=TEXT_MUTED
+        ).pack(anchor="w", pady=(0, 4))
+
+        self.sep_seg = ctk.CTkSegmentedButton(
+            inner, values=["_  (Underscore)", "-  (Dash)"],
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
+            fg_color=GLASS_SURFACE,
+            selected_color=ACCENT_BLUE,
+            selected_hover_color=ACCENT_BLUE_HOVER,
+            corner_radius=8,
+            command=lambda _: self.update_live_preview()
+        )
+        self.sep_seg.set("-  (Dash)" if current_sep == "-" else "_  (Underscore)")
+        self.sep_seg.pack(fill="x", pady=(0, 10))
+
+        # 3. Default Packaging Mode
+        ctk.CTkLabel(
+            inner, text="DEFAULT PACKAGING MODE",
+            font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold"),
+            text_color=TEXT_MUTED
+        ).pack(anchor="w", pady=(0, 4))
+
+        self.mode_var = ctk.StringVar(value=default_mode)
+        self.mode_menu = ctk.CTkOptionMenu(
+            inner, variable=self.mode_var,
+            values=["CAD + PDF", "ZIP + PDF", "All in One (CAD+PDF+ZIP)"],
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
+            fg_color=GLASS_SURFACE, text_color=TEXT_HEAD,
+            button_color=SURFACE_BORDER, button_hover_color=GLASS_BORDER,
+            dropdown_fg_color=GLASS_SURFACE, dropdown_text_color=TEXT_HEAD,
+            dropdown_hover_color=SURFACE_BORDER,
+            corner_radius=8, height=32
+        )
+        self.mode_menu.pack(fill="x", pady=(0, 10))
+
+        # 4. Fixed Output Folder (Toggle + Path)
+        self.use_custom_out_var = ctk.BooleanVar(value=use_custom_out)
+        self.custom_out_var = ctk.StringVar(value=custom_out_dir)
+        self._build_folder_toggle(
+            inner,
+            "📁 Use Fixed Output Folder (Off = save in shared folder's output_files/)",
+            self.use_custom_out_var,
+            self.custom_out_var,
+            "Select Fixed Output Folder"
+        )
+
+        # 5. Default Input Folder (Toggle + Path)
+        self.use_def_in_var = ctk.BooleanVar(value=use_def_in)
+        self.def_in_var = ctk.StringVar(value=def_in_dir)
+        self._build_folder_toggle(
+            inner,
+            "📂 Use Default Input Folder (Off = browse anywhere)",
+            self.use_def_in_var,
+            self.def_in_var,
+            "Select Default Input Folder"
+        )
+
+        # 6. Auto-Open Output Folder Toggle
+        self.auto_open_var = ctk.BooleanVar(value=auto_open)
+        ctk.CTkSwitch(
+            inner, text="📂 Auto-Open Output Folder After Packaging",
+            variable=self.auto_open_var,
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
+            text_color=TEXT_HEAD,
+            progress_color=ACCENT_GREEN
+        ).pack(anchor="w", pady=(4, 10))
+
+        # Live Preview Box
+        preview_box = ctk.CTkFrame(
+            inner, fg_color=GLASS_SURFACE,
+            border_color=SURFACE_BORDER, border_width=1,
+            corner_radius=8
+        )
+        preview_box.pack(fill="x", pady=(0, 12))
+
+        self.lbl_preview = ctk.CTkLabel(
+            preview_box, text="",
+            font=ctk.CTkFont(family="Consolas", size=11, weight="bold"),
+            text_color=TEXT_ACCENT
+        )
+        self.lbl_preview.pack(padx=12, pady=8)
+        self.update_live_preview()
+
+        # Bottom Action Row
+        btn_row = ctk.CTkFrame(inner, fg_color="transparent")
+        btn_row.pack(fill="x")
+
+        ctk.CTkButton(
+            btn_row, text="🧹 Clear History", width=120, height=38,
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
+            fg_color=GLASS_SURFACE, hover_color=SURFACE_BORDER,
+            text_color=TEXT_HEAD, border_width=1, border_color=GLASS_BORDER,
+            corner_radius=8,
+            command=self._clear_hist
+        ).pack(side="left", padx=(0, 8))
+
+        ctk.CTkButton(
+            btn_row, text="💾 Save & Apply Settings", height=38,
+            font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
+            fg_color=ACCENT_GREEN, hover_color=ACCENT_GREEN_HOVER,
+            text_color="#ffffff", corner_radius=8,
+            command=self.save_and_close
+        ).pack(side="right", fill="x", expand=True)
+
+    def _build_folder_toggle(self, parent, switch_text, bool_var, path_var, browse_title):
+        box = ctk.CTkFrame(parent, fg_color=GLASS_SURFACE, border_color=SURFACE_BORDER, border_width=1, corner_radius=8)
+        box.pack(fill="x", pady=(0, 8))
+
+        sw = ctk.CTkSwitch(
+            box, text=switch_text, variable=bool_var,
+            font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold"),
+            text_color=TEXT_HEAD, progress_color=ACCENT_BLUE
+        )
+        sw.pack(anchor="w", padx=10, pady=(8, 4))
+
+        row = ctk.CTkFrame(box, fg_color="transparent")
+        row.pack(fill="x", padx=10, pady=(0, 8))
+
+        entry = ctk.CTkEntry(
+            row, textvariable=path_var,
+            placeholder_text="Choose folder path...",
+            fg_color=INPUT_BG, border_color=INPUT_BORDER,
+            text_color=TEXT_HEAD, height=28,
+            font=ctk.CTkFont(family="Consolas", size=10)
+        )
+        entry.pack(side="left", fill="x", expand=True, padx=(0, 6))
+
+        btn = ctk.CTkButton(
+            row, text="Browse", width=64, height=28,
+            font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold"),
+            fg_color=INPUT_BG, hover_color=SURFACE_BORDER,
+            text_color=TEXT_HEAD, border_width=1, border_color=GLASS_BORDER,
+            command=lambda: self._pick_dir(path_var, browse_title)
+        )
+        btn.pack(side="right")
+
+        def _sync_state(*_):
+            st = "normal" if bool_var.get() else "disabled"
+            entry.configure(state=st)
+            btn.configure(state=st)
+
+        bool_var.trace_add("write", _sync_state)
+        _sync_state()
+
+    def _pick_dir(self, str_var, title):
+        d = filedialog.askdirectory(title=title)
+        if d:
+            str_var.set(os.path.normpath(d))
+
+    def get_selected_values(self):
+        fmt = DATE_FORMAT_OPTIONS.get(self.fmt_var.get(), "%Y-%m-%d")
+        sep = "-" if self.sep_seg.get().startswith("-") else "_"
+        return (
+            fmt, sep, self.auto_open_var.get(), self.mode_var.get(),
+            self.use_custom_out_var.get(), self.custom_out_var.get().strip(),
+            self.use_def_in_var.get(), self.def_in_var.get().strip()
+        )
+
+    def update_live_preview(self):
+        vals = self.get_selected_values()
+        fmt, sep = vals[0], vals[1]
+        sample_date = datetime.now().strftime(fmt)
+        self.lbl_preview.configure(text=f"Preview: CLIENT{sep}{sample_date}.pdf")
+
+    def _clear_hist(self):
+        self.on_clear_history()
+        messagebox.showinfo("History Cleared", "Saved recent client and project history has been cleared.", parent=self)
+
+    def save_and_close(self):
+        self.on_save(*self.get_selected_values())
+        self.destroy()
+
+
 # ================= THE MASTER APPLICATION =================
 
 class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
@@ -263,6 +516,14 @@ class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
 
         self.config = load_config()
         self.current_theme = self.config.get("theme", "Dark")
+        self.date_format = self.config.get("date_format", "%Y-%m-%d")
+        self.date_separator = self.config.get("date_separator", "_")
+        self.auto_open_output = self.config.get("auto_open_output", True)
+        self.default_mode = self.config.get("default_mode", "CAD + PDF")
+        self.use_custom_output = self.config.get("use_custom_output", False)
+        self.custom_output_folder = self.config.get("custom_output_folder", "")
+        self.use_default_input = self.config.get("use_default_input", False)
+        self.default_input_folder = self.config.get("default_input_folder", "")
         ctk.set_appearance_mode(self.current_theme)
         ctk.set_default_color_theme("blue")
 
@@ -280,6 +541,7 @@ class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
 
         self.files = {"zip": None, "pdf": None, "dwg": None}
         self.current_folder = ""
+        self.batch_items = []
 
         self.build_ui()
         self.bind_events()
@@ -322,18 +584,18 @@ class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
         ctrl_frame = ctk.CTkFrame(header, fg_color="transparent")
         ctrl_frame.pack(side="right")
 
-        # 1. Dark / Light Mode Toggle (Segmented Button for seamless theme switching)
-        self.theme_seg = ctk.CTkSegmentedButton(
-            ctrl_frame, values=["🌙 Dark", "☀️ Light"],
-            command=self.toggle_theme,
+        # 1. Single Dark / Light Mode Toggle Button
+        self.theme_btn = ctk.CTkButton(
+            ctrl_frame,
+            text="☀️ Light" if self.current_theme == "Dark" else "🌙 Dark",
+            width=84, height=32,
             font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
-            fg_color=GLASS_SURFACE,
-            selected_color=ACCENT_BLUE,
-            selected_hover_color=ACCENT_BLUE_HOVER,
-            corner_radius=8
+            fg_color=GLASS_SURFACE, hover_color=SURFACE_BORDER,
+            text_color=TEXT_HEAD, border_width=1, border_color=GLASS_BORDER,
+            corner_radius=8,
+            command=self.toggle_theme
         )
-        self.theme_seg.set("🌙 Dark" if self.current_theme == "Dark" else "☀️ Light")
-        self.theme_seg.pack(side="left", padx=(0, 14))
+        self.theme_btn.pack(side="left", padx=(0, 10))
 
         # 2. info.txt Quick Generator
         btn_top_txt = ctk.CTkButton(
@@ -344,7 +606,18 @@ class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
             corner_radius=8, height=32,
             command=self.generate_info_txt
         )
-        btn_top_txt.pack(side="left", padx=(0, 14))
+        btn_top_txt.pack(side="left", padx=(0, 10))
+
+        # 3. Settings Button (Date Format & Naming)
+        btn_settings = ctk.CTkButton(
+            ctrl_frame, text="⚙️ Settings",
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
+            fg_color=GLASS_SURFACE, hover_color=SURFACE_BORDER,
+            text_color=TEXT_HEAD, border_width=1, border_color=GLASS_BORDER,
+            corner_radius=8, height=32,
+            command=self.open_settings
+        )
+        btn_settings.pack(side="left", padx=(0, 14))
 
         # 3. Auto-Pack on Drop Switch
         self.auto_pack_var = ctk.BooleanVar(value=self.config.get("auto_pack_on_drop", True))
@@ -556,6 +829,28 @@ class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
         right_inner = ctk.CTkFrame(right_card, fg_color="transparent")
         right_inner.pack(fill="both", expand=True, padx=20, pady=18)
 
+        # Multi-Folder Batch Mode Toggle Bar
+        batch_bar = ctk.CTkFrame(right_inner, fg_color="transparent")
+        batch_bar.pack(fill="x", pady=(0, 8))
+
+        self.batch_mode_var = ctk.BooleanVar(value=self.config.get("batch_mode", False))
+        self.switch_batch = ctk.CTkSwitch(
+            batch_bar, text="🗂️ Multi-Folder Batch Mode",
+            variable=self.batch_mode_var,
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
+            text_color=TEXT_HEAD,
+            progress_color=ACCENT_BLUE,
+            command=self.toggle_batch_mode
+        )
+        self.switch_batch.pack(side="left")
+
+        self.lbl_batch_count = ctk.CTkLabel(
+            batch_bar, text="",
+            font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold"),
+            text_color=TEXT_ACCENT
+        )
+        self.lbl_batch_count.pack(side="right")
+
         # Large Modern Drop Zone Frame
         self.drop_container = ctk.CTkFrame(
             right_inner, fg_color=GLASS_SURFACE,
@@ -599,26 +894,36 @@ class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
             w.drop_target_register(DND_FILES)
             w.dnd_bind("<<Drop>>", self.handle_drop)
 
-        # 3 DEDICATED VISUAL FILE STATUS SLOTS (PDF, CAD, ZIP)
-        self.pdf_card = self.create_visual_slot(right_inner, "PDF SHEET", "PDF", BADGE_PDF_BG, BADGE_PDF_FG, "pdf")
-        self.dwg_card = self.create_visual_slot(right_inner, "CAD DRAWING", "DWG", BADGE_CAD_BG, BADGE_CAD_FG, "dwg")
-        self.zip_card = self.create_visual_slot(right_inner, "ZIP ARCHIVE", "ZIP", BADGE_ZIP_BG, BADGE_ZIP_FG, "zip")
+        # 3 DEDICATED VISUAL FILE STATUS SLOTS (PDF, CAD, ZIP) — Single Mode
+        self.single_slots_frame = ctk.CTkFrame(right_inner, fg_color="transparent")
+        self.single_slots_frame.pack(fill="x")
+
+        self.pdf_card = self.create_visual_slot(self.single_slots_frame, "PDF SHEET", "PDF", BADGE_PDF_BG, BADGE_PDF_FG, "pdf")
+        self.dwg_card = self.create_visual_slot(self.single_slots_frame, "CAD DRAWING", "DWG", BADGE_CAD_BG, BADGE_CAD_FG, "dwg")
+        self.zip_card = self.create_visual_slot(self.single_slots_frame, "ZIP ARCHIVE", "ZIP", BADGE_ZIP_BG, BADGE_ZIP_FG, "zip")
+
+        # MULTI-FOLDER BATCH QUEUE — Batch Mode (Hidden unless Batch Mode ON)
+        self.batch_list_frame = ctk.CTkScrollableFrame(
+            right_inner, fg_color=GLASS_SURFACE,
+            border_color=SURFACE_BORDER, border_width=1,
+            corner_radius=10, height=130
+        )
 
         # Packaging Mode Selector
-        mode_frame = ctk.CTkFrame(right_inner, fg_color="transparent")
-        mode_frame.pack(fill="x", pady=(8, 8))
+        self.mode_frame = ctk.CTkFrame(right_inner, fg_color="transparent")
+        self.mode_frame.pack(fill="x", pady=(8, 8))
 
         lbl_mode = ctk.CTkLabel(
-            mode_frame, text="Packaging Mode:",
+            self.mode_frame, text="Packaging Mode:",
             font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
             text_color=TEXT_MUTED
         )
         lbl_mode.pack(side="left")
 
-        self.mode_var = ctk.StringVar(value="CAD + PDF")
+        self.mode_var = ctk.StringVar(value=self.default_mode)
         self.mode_options = ["CAD + PDF", "ZIP + PDF", "All in One (CAD+PDF+ZIP)"]
         self.mode_menu = ctk.CTkOptionMenu(
-            mode_frame, variable=self.mode_var, values=self.mode_options,
+            self.mode_frame, variable=self.mode_var, values=self.mode_options,
             font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
             fg_color=GLASS_SURFACE, text_color=TEXT_HEAD,
             button_color=SURFACE_BORDER, button_hover_color=GLASS_BORDER,
@@ -669,6 +974,9 @@ class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
             text_color=TEXT_MUTED
         )
         self.status_lbl.pack(anchor="w", pady=(8, 0))
+
+        # Apply initial batch mode visibility
+        self.toggle_batch_mode(save=False)
 
         # ================= FOOTER BAR =================
         footer = ctk.CTkFrame(self, fg_color="transparent")
@@ -733,29 +1041,68 @@ class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
         self.include_date_var.trace_add("write", lambda *args: self.update_preview())
         self.bind("<Return>", lambda e: self.run_packaging())
 
-    def toggle_theme(self, selected_value):
-        """Toggles between Dark and Light mode dynamically."""
-        if "Dark" in selected_value:
-            new_theme = "Dark"
+    def toggle_theme(self, selected_value=None):
+        """Toggles between Dark and Light mode dynamically using a single button."""
+        if selected_value is not None:
+            new_theme = "Dark" if "Dark" in selected_value else "Light"
         else:
-            new_theme = "Light"
+            new_theme = "Light" if self.current_theme == "Dark" else "Dark"
 
         self.current_theme = new_theme
         ctk.set_appearance_mode(new_theme)
+        self.theme_btn.configure(text="☀️ Light" if new_theme == "Dark" else "🌙 Dark")
 
         # Style the embedded DateEntry to match theme
-        if new_theme == "Dark":
-            self.date_picker.configure(background="#2563eb", foreground="white")
-        else:
-            self.date_picker.configure(background="#2563eb", foreground="white")
-
+        self.date_picker.configure(background="#2563eb", foreground="white")
         self.save_preferences()
+
+    def open_settings(self):
+        def _apply(fmt, sep, auto_open, default_mode, use_custom_out, custom_out_dir, use_def_in, def_in_dir):
+            self.date_format = fmt
+            self.date_separator = sep
+            self.auto_open_output = auto_open
+            self.default_mode = default_mode
+            self.use_custom_output = use_custom_out
+            self.custom_output_folder = custom_out_dir
+            self.use_default_input = use_def_in
+            self.default_input_folder = def_in_dir
+            if not self.files["zip"]:
+                self.mode_var.set(default_mode)
+            self.save_preferences()
+            self.update_preview()
+            self.status_lbl.configure(
+                text=f"Settings saved: Date format '{datetime.now().strftime(fmt)}' ✅",
+                text_color=ACCENT_GREEN
+            )
+
+        def _clear_history():
+            conf = load_config()
+            conf["recent_clients"] = []
+            conf["recent_projects"] = []
+            save_config(conf)
+
+        SettingsDialog(
+            self, self.date_format, self.date_separator,
+            self.auto_open_output, self.default_mode,
+            self.use_custom_output, self.custom_output_folder,
+            self.use_default_input, self.default_input_folder,
+            _apply, _clear_history
+        )
 
     def save_preferences(self):
         conf = load_config()
         conf["auto_pack_on_drop"] = self.auto_pack_var.get()
         conf["include_date"] = self.include_date_var.get()
         conf["theme"] = self.current_theme
+        conf["date_format"] = self.date_format
+        conf["date_separator"] = self.date_separator
+        conf["auto_open_output"] = self.auto_open_output
+        conf["default_mode"] = self.default_mode
+        conf["use_custom_output"] = self.use_custom_output
+        conf["custom_output_folder"] = self.custom_output_folder
+        conf["use_default_input"] = self.use_default_input
+        conf["default_input_folder"] = self.default_input_folder
+        conf["batch_mode"] = self.batch_mode_var.get()
         save_config(conf)
 
     def paste_var(self, str_var):
@@ -768,7 +1115,12 @@ class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
             pass
 
     def browse_folder(self):
-        folder = filedialog.askdirectory(title="Select Project / Dispatch Folder")
+        init_dir = (
+            self.default_input_folder
+            if (self.use_default_input and self.default_input_folder and os.path.isdir(self.default_input_folder))
+            else None
+        )
+        folder = filedialog.askdirectory(title="Select Project / Dispatch Folder", initialdir=init_dir)
         if folder:
             self.load_target([folder])
 
@@ -824,11 +1176,13 @@ class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
     def get_client_base(self):
         c = sanitize_filename(self.client_var.get().strip()) or "CLIENT"
         if self.include_date_var.get():
+            fmt = getattr(self, "date_format", "%Y-%m-%d")
+            sep = getattr(self, "date_separator", "_")
             try:
-                d = self.date_picker.get_date().strftime("%d-%m-%Y")
+                d = self.date_picker.get_date().strftime(fmt)
             except Exception:
-                d = datetime.now().strftime("%d-%m-%Y")
-            return f"{c}_{d}"
+                d = datetime.now().strftime(fmt)
+            return f"{c}{sep}{d}"
         return c
 
     def get_project_base(self):
@@ -847,6 +1201,9 @@ class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
         p_base = self.get_project_base()
         self.lbl_client_out.configure(text=f"• {c_base}.pdf\n• {c_base}.dwg\n• {c_base}.zip")
         self.lbl_proj_out.configure(text=f"• {p_base}.pdf\n• {p_base}.dwg\n• {p_base}.zip")
+        for it in getattr(self, "batch_items", []):
+            if "refresh_lbl" in it:
+                it["refresh_lbl"]()
 
     # ================= DRAG & DROP HANDLER =================
 
@@ -856,8 +1213,228 @@ class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
             return
         self.load_target(clean_paths)
 
+    def toggle_batch_mode(self, save=True):
+        is_batch = self.batch_mode_var.get()
+        if is_batch:
+            self.single_slots_frame.pack_forget()
+            self.batch_list_frame.pack(fill="both", expand=True, before=self.mode_frame, pady=(0, 4))
+            self.drop_main_lbl.configure(text="DROP MULTIPLE FOLDERS (BATCH MODE)")
+            self.drop_sub_lbl.configure(text="Each folder uses its own info.txt, PDF, DWG & ZIP")
+            self.update_batch_button_label()
+        else:
+            self.batch_list_frame.pack_forget()
+            self.single_slots_frame.pack(fill="x", before=self.mode_frame)
+            self.drop_main_lbl.configure(text="DRAG & DROP DRAWING FOLDER OR FILES")
+            self.drop_sub_lbl.configure(text="Auto-detects matching DWG, PDF and ZIP files + info.txt")
+            self.lbl_batch_count.configure(text="")
+            self.btn_generate.configure(text="⚡  GENERATE ALL 6 PACKAGE FILES")
+        if save:
+            self.save_preferences()
+
+    def update_batch_button_label(self):
+        n = len(self.batch_items)
+        self.lbl_batch_count.configure(text=f"{n} folder(s) queued" if n else "Drop folders to queue")
+        if self.batch_mode_var.get():
+            self.btn_generate.configure(
+                text=f"⚡  GENERATE ALL PACKAGES ({n} FOLDERS)" if n else "⚡  GENERATE ALL PACKAGES"
+            )
+
+    def format_client_base_for(self, client_name):
+        c = sanitize_filename(client_name.strip()) or "CLIENT"
+        if self.include_date_var.get():
+            fmt = getattr(self, "date_format", "%Y-%m-%d")
+            sep = getattr(self, "date_separator", "_")
+            try:
+                d = self.date_picker.get_date().strftime(fmt)
+            except Exception:
+                d = datetime.now().strftime(fmt)
+            return f"{c}{sep}{d}"
+        return c
+
+    def add_batch_folder(self, folder_path):
+        folder_path = os.path.normpath(folder_path)
+        if not os.path.isdir(folder_path):
+            return
+        # Avoid duplicates
+        for item in self.batch_items:
+            if item["folder"] == folder_path:
+                return
+
+        meta, txt_path = FileDetector.parse_txt_metadata(folder_path)
+        z, p, d = FileDetector.scan_files(folder_path)
+
+        default_proj = ""
+        if meta.get("project"):
+            default_proj = meta["project"]
+        elif p:
+            default_proj = os.path.splitext(os.path.basename(p))[0]
+        elif d:
+            default_proj = os.path.splitext(os.path.basename(d))[0]
+
+        item = {
+            "folder": folder_path,
+            "client_var": ctk.StringVar(value=meta.get("client", "")),
+            "project_var": ctk.StringVar(value=default_proj),
+            "zip": z,
+            "pdf": p,
+            "dwg": d,
+            "info_found": bool(txt_path),
+            "status_text": "Ready" if p else "⚠ Missing PDF",
+            "status_color": ACCENT_GREEN if p else ACCENT_WARN
+        }
+        self.batch_items.append(item)
+
+    def render_batch_list(self):
+        for w in self.batch_list_frame.winfo_children():
+            w.destroy()
+
+        if not self.batch_items:
+            ctk.CTkLabel(
+                self.batch_list_frame,
+                text="No folders in batch queue yet.\nDrag & drop multiple folders above.",
+                font=ctk.CTkFont(family="Segoe UI", size=11),
+                text_color=TEXT_MUTED
+            ).pack(pady=24)
+            self.update_batch_button_label()
+            return
+
+        for idx, item in enumerate(self.batch_items):
+            card = ctk.CTkFrame(
+                self.batch_list_frame, fg_color=GLASS_CARD,
+                border_color=GLASS_BORDER, border_width=1,
+                corner_radius=8
+            )
+            card.pack(fill="x", padx=4, pady=4)
+
+            # Top row: folder name + badges + save info.txt + remove
+            top = ctk.CTkFrame(card, fg_color="transparent")
+            top.pack(fill="x", padx=10, pady=(6, 4))
+
+            ctk.CTkLabel(
+                top, text=f"📁 {os.path.basename(item['folder'])}",
+                font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
+                text_color=TEXT_HEAD
+            ).pack(side="left")
+
+            badges = []
+            if item["pdf"]:
+                badges.append("PDF")
+            if item["dwg"]:
+                badges.append("DWG")
+            if item["zip"]:
+                badges.append("ZIP")
+            badge_str = " • ".join(badges) if badges else "No files"
+            ctk.CTkLabel(
+                top, text=f"  [{badge_str}]",
+                font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold"),
+                text_color=ACCENT_GREEN if item["pdf"] else ACCENT_WARN
+            ).pack(side="left")
+
+            ctk.CTkButton(
+                top, text="✕", width=24, height=22,
+                font=ctk.CTkFont(size=10, weight="bold"),
+                fg_color="transparent", hover_color=SURFACE_BORDER,
+                text_color=TEXT_MUTED,
+                command=lambda i=idx: self.remove_batch_item(i)
+            ).pack(side="right")
+
+            ctk.CTkButton(
+                top, text="💾 info.txt", width=70, height=22,
+                font=ctk.CTkFont(family="Segoe UI", size=9, weight="bold"),
+                fg_color=GLASS_SURFACE, hover_color=SURFACE_BORDER,
+                text_color=ACCENT_BLUE, border_width=1, border_color=GLASS_BORDER,
+                command=lambda it=item: self.save_batch_item_info_txt(it)
+            ).pack(side="right", padx=(0, 4))
+
+            # Middle row: inline editable Client & Project
+            inputs = ctk.CTkFrame(card, fg_color="transparent")
+            inputs.pack(fill="x", padx=10, pady=(0, 4))
+            inputs.grid_columnconfigure(0, weight=1)
+            inputs.grid_columnconfigure(1, weight=1)
+
+            c_ent = ctk.CTkEntry(
+                inputs, textvariable=item["client_var"],
+                placeholder_text="Client Name...",
+                fg_color=INPUT_BG, border_color=INPUT_BORDER,
+                text_color=TEXT_HEAD, height=26,
+                font=ctk.CTkFont(size=10)
+            )
+            c_ent.grid(row=0, column=0, sticky="ew", padx=(0, 4))
+
+            p_ent = ctk.CTkEntry(
+                inputs, textvariable=item["project_var"],
+                placeholder_text="Project Name...",
+                fg_color=INPUT_BG, border_color=INPUT_BORDER,
+                text_color=TEXT_HEAD, height=26,
+                font=ctk.CTkFont(size=10)
+            )
+            p_ent.grid(row=0, column=1, sticky="ew", padx=(4, 0))
+
+            # Bottom row: live output filenames preview + status
+            lbl_out = ctk.CTkLabel(
+                card, text="", font=ctk.CTkFont(family="Consolas", size=9),
+                text_color=TEXT_MUTED, anchor="w"
+            )
+            lbl_out.pack(fill="x", padx=10, pady=(0, 6))
+
+            def _refresh_row_preview(*_, it=item, lbl=lbl_out):
+                c_out = self.format_client_base_for(it["client_var"].get())
+                p_out = sanitize_filename(it["project_var"].get().strip()) or "PROJECT"
+                lbl.configure(text=f"→ {c_out}.*  |  {p_out}.*  ({it['status_text']})")
+
+            item["client_var"].trace_add("write", _refresh_row_preview)
+            item["project_var"].trace_add("write", _refresh_row_preview)
+            item["refresh_lbl"] = _refresh_row_preview
+            _refresh_row_preview()
+
+        self.update_batch_button_label()
+
+    def remove_batch_item(self, idx):
+        if 0 <= idx < len(self.batch_items):
+            self.batch_items.pop(idx)
+            self.render_batch_list()
+
+    def save_batch_item_info_txt(self, item):
+        c = item["client_var"].get().strip()
+        p = item["project_var"].get().strip()
+        if not c and not p:
+            messagebox.showinfo("Enter Names", "Enter a Client or Project name first.")
+            return
+        txt_path = os.path.join(item["folder"], "info.txt")
+        with open(txt_path, "w", encoding="utf-8") as f:
+            f.write(f"Client: {c}\nProject: {p}\n")
+        item["info_found"] = True
+        item["status_text"] = "info.txt saved"
+        if "refresh_lbl" in item:
+            item["refresh_lbl"]()
+        self.status_lbl.configure(text=f"Saved info.txt in {os.path.basename(item['folder'])} ✅", text_color=ACCENT_GREEN)
+
     def load_target(self, clean_paths):
-        # Determine folder context
+        # Batch mode: queue all dropped folders
+        if self.batch_mode_var.get():
+            added = 0
+            for p in clean_paths:
+                if os.path.isdir(p):
+                    self.add_batch_folder(p)
+                    added += 1
+            if added == 0 and clean_paths:
+                parent_dir = os.path.dirname(clean_paths[0])
+                if os.path.isdir(parent_dir):
+                    self.add_batch_folder(parent_dir)
+                    added = 1
+            self.render_batch_list()
+            if self.batch_items:
+                self.current_folder = self.batch_items[0]["folder"]
+            self.status_lbl.configure(text=f"Batch queue: {len(self.batch_items)} folder(s) ready", text_color=ACCENT_GREEN)
+
+            if self.auto_pack_var.get() and self.batch_items:
+                all_valid = all(it["client_var"].get().strip() and it["pdf"] for it in self.batch_items)
+                if all_valid:
+                    self.update_idletasks()
+                    self.run_packaging()
+            return
+
+        # Single mode: Determine folder context
         if len(clean_paths) == 1 and os.path.isdir(clean_paths[0]):
             self.current_folder = clean_paths[0]
             target = clean_paths[0]
@@ -934,6 +1511,8 @@ class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
     # ================= PACKAGING ENGINE =================
 
     def get_output_directory(self):
+        if self.use_custom_output and self.custom_output_folder and self.custom_output_folder.strip():
+            return self.custom_output_folder.strip()
         if self.current_folder and os.path.exists(self.current_folder):
             return os.path.join(self.current_folder, "output_files")
         if self.files["pdf"]:
@@ -951,11 +1530,17 @@ class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
         self.client_var.set("")
         self.project_var.set("")
         self.files = {"zip": None, "pdf": None, "dwg": None}
+        self.batch_items = []
         self.update_file_cards()
+        self.render_batch_list()
         self.update_preview()
         self.status_lbl.configure(text="Reset complete.", text_color=TEXT_MUTED)
 
     def run_packaging(self):
+        if self.batch_mode_var.get():
+            self.run_batch_packaging()
+            return
+
         client = sanitize_filename(self.client_var.get().strip())
         project = self.get_project_base()
 
@@ -996,13 +1581,84 @@ class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
                 self.create_bundle(out_dir, p_base, self.files["pdf"], self.files["dwg"], self.files["zip"], mode, inner_label=p_base)
 
             self.status_lbl.configure(text="Done! Created all 6 files in output folder ✅", text_color=ACCENT_GREEN)
-            safe_open_folder(out_dir)
+            if self.auto_open_output:
+                safe_open_folder(out_dir)
 
         except Exception as err:
             messagebox.showerror("Error", f"Failed to package files:\n{str(err)}")
             self.status_lbl.configure(text=f"Error: {err}", text_color=ACCENT_WARN)
         finally:
             self.btn_generate.configure(state="normal")
+
+    def run_batch_packaging(self):
+        if not self.batch_items:
+            messagebox.showinfo("Batch Empty", "Drop one or more drawing folders into the queue first.")
+            return
+
+        self.btn_generate.configure(state="disabled")
+        self.status_lbl.configure(text=f"Batch packaging {len(self.batch_items)} folder(s)...", text_color=ACCENT_BLUE)
+        self.update_idletasks()
+
+        success_count = 0
+        last_out_dir = None
+        errors = []
+
+        for item in self.batch_items:
+            client = sanitize_filename(item["client_var"].get().strip())
+            if not client:
+                item["status_text"] = "❌ Missing Client"
+                errors.append(f"{os.path.basename(item['folder'])}: Missing Client Name")
+                continue
+            if not item["pdf"]:
+                item["status_text"] = "❌ Missing PDF"
+                errors.append(f"{os.path.basename(item['folder'])}: Missing PDF")
+                continue
+
+            project = sanitize_filename(item["project_var"].get().strip())
+            if not project:
+                project = os.path.splitext(os.path.basename(item["pdf"]))[0]
+
+            out_dir = (
+                self.custom_output_folder.strip()
+                if (self.use_custom_output and self.custom_output_folder and self.custom_output_folder.strip())
+                else os.path.join(item["folder"], "output_files")
+            )
+            try:
+                os.makedirs(out_dir, exist_ok=True)
+                mode = "All in One (CAD+PDF+ZIP)" if item["zip"] else self.mode_var.get()
+                c_base = self.format_client_base_for(client)
+                p_base = project
+
+                self.create_bundle(out_dir, c_base, item["pdf"], item["dwg"], item["zip"], mode, inner_label=client)
+                if p_base != c_base:
+                    self.create_bundle(out_dir, p_base, item["pdf"], item["dwg"], item["zip"], mode, inner_label=p_base)
+
+                add_to_recent("recent_clients", client)
+                add_to_recent("recent_projects", project)
+                item["status_text"] = "✅ 6 files created"
+                success_count += 1
+                last_out_dir = out_dir
+            except Exception as e:
+                item["status_text"] = "❌ Error"
+                errors.append(f"{os.path.basename(item['folder'])}: {e}")
+
+            if "refresh_lbl" in item:
+                item["refresh_lbl"]()
+
+        self.btn_generate.configure(state="normal")
+        if errors:
+            self.status_lbl.configure(
+                text=f"Batch done: {success_count}/{len(self.batch_items)} succeeded ({len(errors)} skipped)",
+                text_color=ACCENT_WARN
+            )
+            messagebox.showwarning("Batch Completed with Warnings", "\n".join(errors))
+        else:
+            self.status_lbl.configure(
+                text=f"Batch complete! Packaged {success_count} folder(s) ✅",
+                text_color=ACCENT_GREEN
+            )
+        if self.auto_open_output and last_out_dir and os.path.exists(last_out_dir):
+            safe_open_folder(last_out_dir)
 
     def create_bundle(self, dest_folder, bundle_name, pdf_src, dwg_src, zip_src, mode, inner_label=None):
         inner = inner_label or bundle_name
