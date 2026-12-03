@@ -24,7 +24,7 @@ except Exception:
 
 # ================= DESIGN SYSTEM: MODERN GLASSMORPHISM =================
 APP_NAME = "LUDARP Drawing Packager"
-APP_VERSION = "v2.0"
+APP_VERSION = "v3.0"
 
 # Glassmorphism Color Tokens (Light Mode, Dark Mode)
 CANVAS_BG = ("#eef2f6", "#090d16")          # Airy frosted canvas / deep space obsidian

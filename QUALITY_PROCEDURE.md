@@ -33,10 +33,14 @@ Whenever you package a drawing, the app creates a folder named `output_files/` c
 
 ### 1. Top Header Bar
 
-* **`🌙 Dark` / `☀️ Light` (Theme Switch):**  
+* **`☀️ Light` / `🌙 Dark` (Theme Button):**  
   Click to instantly switch between dark mode (easy on the eyes) and bright light mode. The app remembers your choice next time you open it.
 * **`📄 Generate info.txt`:**  
   Click this button to save a little configuration file (`info.txt`) with client and project names inside any folder.
+* **`⚙️ Settings`:**  
+  Opens the Settings window where you can set your **Date Format** (default `YYYY-MM-DD`), **Client–Date Separator** (`_` or `-`), **Default Packaging Mode**, toggle a **Fixed Output Folder** or **Default Input Folder**, toggle **Auto-Open Output Folder**, or **Clear History**.
+* **`🗂️ Multi-Folder Batch Mode` (Switch in Right Panel):**  
+  Turn **ON** if you want to drop multiple folders at once, edit each folder's Client/Project names inline, and package all folders in 1 click. Keep **OFF** for fast single-folder packaging.
 * **`⚡ Auto-Pack on Drop` (Switch):**  
   - When **ON (Recommended)**: If you drop a folder that already contains an `info.txt`, the app automatically packages all 6 files **immediately with 0 clicks!**
   - When **OFF**: Dropping a folder loads the names and files, but waits for you to review and click the Generate button.

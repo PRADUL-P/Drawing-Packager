@@ -1,6 +1,6 @@
 # 🧩 LUDARP Drawing Packager
 
-![Version](https://img.shields.io/badge/version-v2.0-blue?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-v3.0-blue?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-lightgrey?style=for-the-badge)
 ![Python](https://img.shields.io/badge/python-3.10%2B-yellow?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)
@@ -26,9 +26,9 @@ A high-performance desktop engineering application built for civil engineers, st
 
 ### ⬇️ Download & Quick Start:
 
-[![Download Windows EXE](https://img.shields.io/badge/⚡_DIRECT_DOWNLOAD-LUDARP.Drawing.Packager.exe-2563eb?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/PRADUL-P/Drawing-Packager/releases/download/v2.0/LUDARP.Drawing.Packager.exe)
+[![Download Windows EXE](https://img.shields.io/badge/⚡_DIRECT_DOWNLOAD-LUDARP.Drawing.Packager.exe-2563eb?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe)
 
-👉 **[Direct Download (.exe)](https://github.com/PRADUL-P/Drawing-Packager/releases/download/v2.0/LUDARP.Drawing.Packager.exe)** | **[View GitHub Release (v2.0)](https://github.com/PRADUL-P/Drawing-Packager/releases/tag/v2.0)**
+👉 **[Direct Download (.exe)](https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe)** | **[View GitHub Release (v3.0)](https://github.com/PRADUL-P/Drawing-Packager/releases/tag/v3.0)**
 
 1. **Download:** Click the direct download button above to get **`LUDARP.Drawing.Packager.exe`**.
 2. **Launch:** Double-click the `.exe` file to open the app directly.
@@ -156,7 +156,8 @@ The compiled standalone executable will be generated in `dist/LUDARP Drawing Pac
 Drawing-Packager/
 │
 ├── LUDARP Drawing Packager.exe   # Standalone executable (1-click launch, no Python needed)
-├── app.py                        # Main Python application source code (v2.0)
+├── app.py                        # Main Python application source code (v3.0)
+├── database_demo.html            # Project Database -> 00share/info.txt methodology demo
 ├── zip-folder.ico                # Application & window icon
 ├── LUDARP Drawing Packager.spec  # PyInstaller build specification
 ├── QUALITY_PROCEDURE.md          # Quality Procedure & Dispatch SOP Manual
@@ -178,7 +179,13 @@ Drawing-Packager/
 
 ## 📜 Version History (Changelog)
 
-### **v2.0 (Latest Release)**
+### **v3.0 (Latest Release)**
+- ⚙️ **Packager Settings Page (`⚙️ Settings`):** Customize Date Format (default `YYYY-MM-DD`), Client–Date Separator (`_` or `-`), Default Packaging Mode, toggleable Fixed Output Folder, toggleable Default Input Folder, Auto-Open Output Folder toggle, and 1-click Clear History.
+- 🗂️ **Multi-Folder Batch Mode (Toggle ON/OFF):** Drop multiple drawing folders at once, review/edit Client & Project names inline per folder, save `info.txt` per folder, preview outputs, and batch-generate all packages in 1 click.
+- 🌗 **Single-Button Dark & Light Toggle:** Compact 1-button theme switcher (`☀️ Light` / `🌙 Dark`) in the header.
+- 🌐 **HTML Project Database Demo (`database_demo.html`):** Self-contained offline web demo showing the Project Database $\rightarrow$ `00share/info.txt` $\rightarrow$ `.exe` workflow.
+
+### **v2.0**
 - 💎 **Modern Glassmorphism UI**: Re-engineered UI using CustomTkinter with frosted glass cards, rounded corners, subtle glows, and clean layouts.
 - 🌗 **Instant Dark & Light Theme Switcher**: 1-click segmented toggle (`🌙 Dark` / `☀️ Light`) with persistent state across app launches.
 - 🎯 **Strict 6-File Manifest**: Generates 3 Client files (`{client}_{date}.pdf`, `.dwg`, `.zip`) + 3 Project files (`{project}.pdf`, `.dwg`, `.zip`) with zero naming collision.
