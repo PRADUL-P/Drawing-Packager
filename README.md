@@ -31,8 +31,9 @@ A high-performance desktop engineering application built for civil engineers, st
 👉 **[Direct Download (.exe)](https://github.com/PRADUL-P/Drawing-Packager/releases/download/v3.0/LUDARP.Drawing.Packager.exe)** | **[View GitHub Release (v3.0)](https://github.com/PRADUL-P/Drawing-Packager/releases/tag/v3.0)**
 
 1. **Download:** Click the direct download button above to get **`LUDARP.Drawing.Packager.exe`**.
-2. **Launch:** Double-click the `.exe` file to open the app directly.
-3. **Package:** Drag and drop your drawing folder or files — generate all 6 contract-compliant packages in 1 click!
+2. **Unblock (First Time Only):** Right-click `LUDARP.Drawing.Packager.exe` → **Properties** → check **Unblock** → click **Apply / OK** *(or if Windows SmartScreen appears, click **More info** → **Run anyway**)*.
+3. **Launch:** Double-click the `.exe` file to open the app directly.
+4. **Package:** Drag and drop your drawing folder or files — generate all 6 contract-compliant packages in 1 click!
 
 ---
 

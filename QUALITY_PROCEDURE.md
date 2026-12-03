@@ -143,6 +143,8 @@ Before sending files to your client or uploading to a portal, do a quick 10-seco
   *A:* Make sure you typed a Client Name in the left box, or provided an `info.txt` file.
 * **Q: Can I run this without installing Python?**  
   *A:* **Yes!** Just download and double-click **`LUDARP.Drawing.Packager.exe`**. It works on any Windows 10 or 11 PC without needing Python installed.
+* **Q: Windows blocks the downloaded `.exe` or shows "Windows protected your PC" — what do I do?**  
+  *A:* Right-click **`LUDARP.Drawing.Packager.exe`** → **Properties** → tick the **Unblock** checkbox at the bottom → click **Apply / OK** (or click **More info** → **Run anyway**). You only need to do this once after downloading.
 * **Q: What if I have 2 or more PDF or CAD drawings in the same folder? Which one is selected?**  
   *A:* In the current release (v2.0), the app automatically picks the **first** `.dwg` and the **first** `.pdf` it finds in the folder. If you want to package a different drawing, simply click the **`Browse`** button on the file's card to pick whichever one you want. *(Note: Full multi-drawing bulk batch packaging is officially adopted for the next update!).*
 * **Q: Where are the output files saved?**  
