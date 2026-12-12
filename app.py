@@ -189,9 +189,12 @@ class FileDetector:
             folder = os.path.dirname(folder_or_files)
 
         if folder and os.path.isdir(folder):
-            for f in os.listdir(folder):
-                if f.lower().endswith(".txt"):
-                    candidates.append(os.path.join(folder, f))
+            search_dirs = [folder, os.path.join(folder, "00share")]
+            for sdir in search_dirs:
+                if os.path.isdir(sdir):
+                    for f in os.listdir(sdir):
+                        if f.lower().endswith(".txt"):
+                            candidates.append(os.path.join(sdir, f))
 
         preferred = ["info.txt", "client.txt", "project.txt", "naming.txt", "00share.txt", "config.txt"]
         chosen = None
@@ -207,9 +210,16 @@ class FileDetector:
             chosen = candidates[0]
 
         if chosen and os.path.exists(chosen):
+            raw_text = ""
+            for enc in ("utf-8-sig", "utf-16", "cp1252", "latin-1"):
+                try:
+                    with open(chosen, "r", encoding=enc) as f:
+                        raw_text = f.read()
+                    break
+                except Exception:
+                    continue
             try:
-                with open(chosen, "r", encoding="utf-8") as f:
-                    lines = [l.strip() for l in f.readlines() if l.strip() and not l.strip().startswith("#")]
+                lines = [l.lstrip("\ufeff").strip() for l in raw_text.splitlines() if l.strip() and not l.strip().startswith("#")]
                 meta = {}
                 for l in lines:
                     if ":" in l:
@@ -1133,8 +1143,19 @@ class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
         path = filedialog.askopenfilename(filetypes=ext_map.get(ftype, [("All files", "*.*")]))
         if path:
             self.files[ftype] = os.path.normpath(path)
+            folder_dir = os.path.dirname(path)
             if not self.current_folder:
-                self.current_folder = os.path.dirname(path)
+                self.current_folder = folder_dir
+            meta, txt_path = FileDetector.parse_txt_metadata(folder_dir)
+            if meta and (meta.get("client") or meta.get("project")):
+                if meta.get("client"):
+                    self.client_var.set(meta["client"])
+                if meta.get("project"):
+                    self.project_var.set(meta["project"])
+                self.info_status_lbl.configure(
+                    text=f"✓ Config loaded: {os.path.basename(txt_path)}",
+                    text_color=ACCENT_GREEN
+                )
             self.update_file_cards()
             self.update_preview()
 
@@ -1687,6 +1708,9 @@ class DrawingPackagerApp(ctk.CTk, TkinterDnD.DnDWrapper):
 
 def main():
     app = DrawingPackagerApp()
+    cli_paths = [os.path.normpath(p) for p in sys.argv[1:] if os.path.exists(p)]
+    if cli_paths:
+        app.after(200, lambda paths=cli_paths: app.load_target(paths))
     app.mainloop()
 
 if __name__ == "__main__":

@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LUDARP — Project Database Demo</title>
+  <title>LUDARP Project Database — Methodology Demo</title>
   <style>
     :root {
       --bg: #090d16;
-      --card: rgba(17, 24, 39, 0.85);
-      --surface: rgba(23, 32, 51, 0.92);
+      --card: rgba(17, 24, 39, 0.88);
+      --surface: rgba(23, 32, 51, 0.94);
       --border: #1e293b;
       --border-soft: #24334a;
       --text-head: #f8fafc;
@@ -20,12 +20,13 @@
       --green: #10b981;
       --green-hover: #059669;
       --amber: #f59e0b;
+      --purple: #8b5cf6;
       --shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
     }
 
     [data-theme="light"] {
       --bg: #eef2f6;
-      --card: rgba(255, 255, 255, 0.9);
+      --card: rgba(255, 255, 255, 0.92);
       --surface: #f8fafc;
       --border: #cbd5e1;
       --border-soft: #e2e8f0;
@@ -38,6 +39,7 @@
       --green: #059669;
       --green-hover: #047857;
       --amber: #d97706;
+      --purple: #7c3aed;
       --shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
     }
 
@@ -48,17 +50,17 @@
       background: var(--bg);
       color: var(--text-body);
       min-height: 100vh;
-      padding: 22px 26px;
+      padding: 20px 26px;
       transition: background 0.25s, color 0.25s;
     }
 
-    .app-shell { max-width: 1220px; margin: 0 auto; }
+    .app-shell { max-width: 1260px; margin: 0 auto; }
 
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       gap: 12px;
       flex-wrap: wrap;
     }
@@ -84,6 +86,8 @@
       padding: 18px;
       backdrop-filter: blur(14px);
       box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
     }
 
     .section-title {
@@ -92,7 +96,7 @@
       letter-spacing: 0.7px;
       text-transform: uppercase;
       color: var(--text-muted);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -104,7 +108,7 @@
       gap: 18px;
     }
 
-    @media (max-width: 940px) {
+    @media (max-width: 960px) {
       .main-grid { grid-template-columns: 1fr; }
     }
 
@@ -127,11 +131,7 @@
 
     button:hover { border-color: var(--blue); }
 
-    .btn-blue {
-      background: var(--blue);
-      border-color: var(--blue);
-      color: #fff;
-    }
+    .btn-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
     .btn-blue:hover { background: var(--blue-hover); border-color: var(--blue-hover); }
 
     .btn-green {
@@ -156,11 +156,36 @@
     }
     .btn-exe:hover { opacity: 0.92; }
 
+    /* Top-left 3-slot Search & Filter Bar */
+    .search-bar {
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-bar input,
+    .search-bar select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text-head);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .search-bar input:focus,
+    .search-bar select:focus { border-color: var(--blue); }
+
+    /* Database Table */
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border-soft);
       border-radius: 10px;
       background: var(--surface);
+      min-height: 205px;
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -201,6 +226,43 @@
 
     .mono { font-family: Consolas, "Courier New", monospace; font-size: 11.5px; }
 
+    /* Bottom-Left 4 Folder/Step Cards */
+    .four-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .four-cards { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .mini-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mini-card .mc-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-head);
+    }
+
+    .mini-card .mc-desc {
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    /* Right Panel Forms */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -266,8 +328,10 @@
 
     .add-bar {
       margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-soft);
+      padding: 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      background: var(--surface);
       display: none;
     }
 
@@ -291,13 +355,23 @@
 
     <!-- MAIN 2-COLUMN WORKSPACE -->
     <div class="main-grid">
-      <!-- LEFT: DATABASE TABLE -->
+      <!-- LEFT PANEL: SEARCH PROJECT, DRAWINGS LIST, 4 FOLDER CARDS -->
       <div class="card">
         <div class="section-title">
-          <span>1. Project &amp; Drawing Database</span>
+          <span>1. Project Search &amp; Drawings List</span>
+          <span id="matchCount" style="font-size: 10.5px; color: var(--blue);"></span>
+        </div>
+
+        <!-- TOP 3-CONTROL SEARCH & FILTER BAR -->
+        <div class="search-bar">
+          <input id="projectSearch" placeholder="🔍 Search project name or drawing..." oninput="renderTable()" />
+          <select id="projectFilter" onchange="renderTable()">
+            <option value="">All Projects</option>
+          </select>
           <button class="btn-blue" onclick="toggleAddForm()">+ Add Drawing</button>
         </div>
 
+        <!-- FILTERED DRAWINGS TABLE -->
         <div class="table-wrap">
           <table>
             <thead>
@@ -313,7 +387,7 @@
           </table>
         </div>
 
-        <!-- ADD NEW RECORD FORM -->
+        <!-- ADD NEW DRAWING RECORD FORM -->
         <div id="addForm" class="add-bar">
           <div class="section-title" style="margin-bottom: 8px;">Add New Drawing Record</div>
           <div class="form-grid">
@@ -330,31 +404,41 @@
               <input id="newDrawing" placeholder="e.g. RB-STR-301" />
             </div>
           </div>
-          <div class="form-grid" style="grid-template-columns: 1fr 2fr auto; align-items: end;">
+          <div class="form-grid" style="grid-template-columns: 1fr 2fr auto; align-items: end; margin-bottom: 0;">
             <div class="field">
               <label>Revision</label>
               <input id="newRev" value="R00" />
             </div>
             <div class="field">
-              <label>Designated 00share Path</label>
+              <label>Separate Drawing Folder (00share)</label>
               <input id="newPath" placeholder="Z:\Projects\River_Bridge\RB-STR-301\00share" />
             </div>
             <button class="btn-blue" style="height: 35px;" onclick="addRecord()">Save</button>
           </div>
         </div>
 
-        <!-- SIMPLE 3-STEP METHODOLOGY -->
-        <div class="box" style="margin-top: 14px; margin-bottom: 0;">
-          <div class="section-title" style="margin-bottom: 6px;">Simple Working Methodology</div>
-          <div style="font-size: 12.5px; line-height: 1.65; color: var(--text-body);">
-            <strong>1. Select Drawing:</strong> Pick a project &amp; drawing from the database table.<br />
-            <strong>2. Generate <code>info.txt</code>:</strong> Database creates <code>info.txt</code> inside the drawing's <code>00share</code> folder.<br />
-            <strong>3. Place Files &amp; Run Packager:</strong> Open <code>00share</code>, place your <code>.pdf</code> &amp; <code>.dwg</code>, and run <strong>LUDARP Drawing Packager.exe</strong> to auto-create all 6 files.
+        <!-- BOTTOM-LEFT 4 SEPARATE DRAWING FOLDER / WORKFLOW CARDS -->
+        <div class="four-cards">
+          <div class="mini-card">
+            <div class="mc-title">1. 📁 Drawing Folder</div>
+            <div id="cardFolder" class="mc-desc mono">...</div>
+          </div>
+          <div class="mini-card">
+            <div class="mc-title">2. 📂 00share/</div>
+            <div id="card00Share" class="mc-desc">info.txt created here on Create Zip</div>
+          </div>
+          <div class="mini-card">
+            <div class="mc-title">3. 📄 Place Files</div>
+            <div class="mc-desc">Put raw <code>.pdf</code> &amp; <code>.dwg</code> inside <code>00share/</code></div>
+          </div>
+          <div class="mini-card">
+            <div class="mc-title">4. ⚡ Run .py / .exe</div>
+            <div class="mc-desc">Creates 6 ZIP &amp; drawing files from <code>info.txt</code></div>
           </div>
         </div>
       </div>
 
-      <!-- RIGHT: SELECTED DRAWING, 00SHARE & INFO.TXT -->
+      <!-- RIGHT PANEL: SELECTED DRAWING, INFO.TXT & CREATE ZIP -->
       <div class="card">
         <div class="section-title">
           <span>2. Selected Drawing &amp; 00share Handoff</span>
@@ -377,8 +461,13 @@
         </div>
 
         <div class="field" style="margin-bottom: 12px;">
-          <label>Designated 00share Folder Path</label>
+          <label>Separate Drawing 00share Folder Path</label>
           <input id="editPath" class="mono" oninput="updateSelectedFromInputs()" />
+        </div>
+
+        <div class="field" style="margin-bottom: 12px;">
+          <label>Default Packager EXE / Script Path</label>
+          <input id="exePath" class="mono" value="E:\Drawing packer\LUDARP Drawing Packager.exe" oninput="saveExePath()" />
         </div>
 
         <!-- LATEST INFO.TXT FORMAT PREVIEW -->
@@ -392,20 +481,20 @@
 
         <!-- ACTION BUTTONS -->
         <div class="btn-row">
-          <button onclick="connectShareFolder()">📂 Select / Open 00share Folder</button>
-          <button class="btn-blue" onclick="createInfoTxt()">📄 Create info.txt in 00share</button>
+          <button onclick="connectShareFolder()">📂 Connect / Open 00share Folder</button>
+          <button class="btn-blue" onclick="createZipInfoTxt()">🗜️ Create Zip (Write info.txt)</button>
         </div>
 
-        <button class="btn-green" onclick="createInfoTxt()" style="margin-bottom: 10px;">
-          ✅ Generate info.txt &amp; Prepare 00share for Export
+        <button class="btn-green" onclick="createZipInfoTxt()" style="margin-bottom: 10px;">
+          ✅ Create info.txt in 00share Folder for This Drawing
         </button>
 
-        <button class="btn-exe" onclick="launchPackagerExe()">
-          🚀 Load in LUDARP Drawing Packager (.exe)
+        <button class="btn-exe" onclick="launchPackagerScript()">
+          🚀 Run Python Script / LUDARP Packager (.py / .exe)
         </button>
 
         <div id="statusMsg" class="status-bar">
-          Ready. Select a drawing and click "Create info.txt in 00share".
+          Ready. Search a project, pick a drawing, and click "Create Zip (Write info.txt)".
         </div>
       </div>
     </div>
@@ -439,6 +528,15 @@
         rev: "REV-A",
         path: "Z:\\Projects\\Skyline_Tower\\SK-ARC-201\\00share",
         status: "Ready"
+      },
+      {
+        id: 4,
+        clientNo: "CL-2088_APEX_DEV",
+        project: "Skyline Commercial Tower",
+        drawingNo: "SK-STR-202",
+        rev: "R02",
+        path: "Z:\\Projects\\Skyline_Tower\\SK-STR-202\\00share",
+        status: "Ready"
       }
     ];
 
@@ -448,7 +546,7 @@
 
     function loadRecords() {
       try {
-        const saved = localStorage.getItem("ludarp_simple_db_v1");
+        const saved = localStorage.getItem("ludarp_simple_db_v2");
         if (saved) return JSON.parse(saved);
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_RECORDS));
@@ -456,14 +554,17 @@
 
     function saveRecords() {
       try {
-        localStorage.setItem("ludarp_simple_db_v1", JSON.stringify(records));
+        localStorage.setItem("ludarp_simple_db_v2", JSON.stringify(records));
       } catch (e) {}
     }
 
     function resetDemoData() {
-      localStorage.removeItem("ludarp_simple_db_v1");
+      localStorage.removeItem("ludarp_simple_db_v2");
       records = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
       selectedId = records[0].id;
+      document.getElementById("projectSearch").value = "";
+      document.getElementById("projectFilter").value = "";
+      populateProjectDropdown();
       renderTable();
       loadSelected();
       setStatus("Demo database reset.", "var(--text-muted)");
@@ -480,6 +581,20 @@
       document.getElementById("addForm").classList.toggle("open");
     }
 
+    function populateProjectDropdown() {
+      const select = document.getElementById("projectFilter");
+      const current = select.value;
+      const projects = [...new Set(records.map(r => r.project).filter(Boolean))];
+      select.innerHTML = '<option value="">All Projects</option>';
+      projects.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = p;
+        select.appendChild(opt);
+      });
+      if (projects.includes(current)) select.value = current;
+    }
+
     function addRecord() {
       const clientNo = document.getElementById("newClient").value.trim();
       const project = document.getElementById("newProject").value.trim();
@@ -492,28 +607,48 @@
         return;
       }
 
-      const newRec = {
-        id: Date.now(),
-        clientNo,
-        project,
-        drawingNo,
-        rev,
-        path,
-        status: "Ready"
-      };
+      const newRec = { id: Date.now(), clientNo, project, drawingNo, rev, path, status: "Ready" };
       records.push(newRec);
       selectedId = newRec.id;
       saveRecords();
+      populateProjectDropdown();
       toggleAddForm();
       renderTable();
       loadSelected();
-      setStatus(`Added ${drawingNo} to database.`, "var(--green)");
+      setStatus(`Added ${drawingNo} under ${project}.`, "var(--green)");
+    }
+
+    function getFilteredRecords() {
+      const q = (document.getElementById("projectSearch").value || "").trim().toLowerCase();
+      const proj = document.getElementById("projectFilter").value;
+      return records.filter(r => {
+        if (proj && r.project !== proj) return false;
+        if (!q) return true;
+        return (
+          r.project.toLowerCase().includes(q) ||
+          r.drawingNo.toLowerCase().includes(q) ||
+          r.clientNo.toLowerCase().includes(q)
+        );
+      });
     }
 
     function renderTable() {
+      const filtered = getFilteredRecords();
+      document.getElementById("matchCount").textContent = `${filtered.length} drawing(s)`;
+
+      if (filtered.length > 0 && !filtered.some(r => r.id === selectedId)) {
+        selectedId = filtered[0].id;
+        loadSelected();
+      }
+
       const tbody = document.getElementById("dbTableBody");
       tbody.innerHTML = "";
-      records.forEach(r => {
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:22px;">No drawings match your project search.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(r => {
         const tr = document.createElement("tr");
         if (r.id === selectedId) tr.className = "active";
         tr.onclick = () => {
@@ -544,6 +679,10 @@
       document.getElementById("editDrawing").value = r.drawingNo;
       document.getElementById("editRev").value = r.rev;
       document.getElementById("editPath").value = r.path;
+      document.getElementById("cardFolder").textContent = r.drawingNo + "\\";
+      document.getElementById("card00Share").textContent = r.status.startsWith("info.txt")
+        ? "✅ info.txt ready in 00share/"
+        : "info.txt created here on Create Zip";
       updateInfoPreview(r);
     }
 
@@ -555,8 +694,10 @@
       r.rev = document.getElementById("editRev").value.trim();
       r.path = document.getElementById("editPath").value.trim();
       saveRecords();
+      populateProjectDropdown();
       renderTable();
       updateInfoPreview(r);
+      document.getElementById("cardFolder").textContent = (r.drawingNo || "DRG") + "\\";
     }
 
     function buildInfoTxtContent(r) {
@@ -578,9 +719,33 @@
       setStatus("Copied info.txt content to clipboard.", "var(--blue)");
     }
 
+    const isLocalServer = window.location.protocol.startsWith("http");
+
+    if (isLocalServer) {
+      const badge = document.getElementById("folderBadge");
+      badge.textContent = "Connected: Local PC Server";
+      badge.className = "badge badge-ok";
+    }
+
     async function connectShareFolder() {
+      const r = getSelected();
+      if (isLocalServer && r) {
+        try {
+          const res = await fetch("/api/open_folder", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ path: r.path })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            setStatus(`📂 Opened '${data.opened}' in Windows Explorer. Place PDF & DWG there!`, "var(--green)");
+            return;
+          }
+        } catch (e) {}
+      }
+
       if (!window.showDirectoryPicker) {
-        alert("Please open this page in Chrome or Microsoft Edge to pick a local 00share folder directly.");
+        alert("Run 'python database_server.py' to open local folders directly from the browser.");
         return;
       }
       try {
@@ -592,62 +757,118 @@
       } catch (e) {}
     }
 
-    async function createInfoTxt() {
+    async function createZipInfoTxt() {
       const r = getSelected();
       if (!r) return;
+      const client = sanitize(r.clientNo) || "CLIENT";
+      const d = sanitize(r.drawingNo) || "DRAWING";
+      const rev = sanitize(r.rev);
+      const project = rev ? `${d}_${rev}` : d;
       const content = buildInfoTxtContent(r);
 
-      if (connectedDirHandle) {
+      // 1. Direct local PC server mode (no download, no popup!)
+      if (isLocalServer) {
         try {
-          let targetDir = connectedDirHandle;
-          if (connectedDirHandle.name.toLowerCase() !== "00share") {
-            targetDir = await connectedDirHandle.getDirectoryHandle("00share", { create: true });
+          const res = await fetch("/api/create_info", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ path: r.path, client, project })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            r.status = "info.txt Ready";
+            saveRecords();
+            renderTable();
+            loadSelected();
+            setStatus(`✅ Created '${data.info_path}'. Now click Run Packager (.exe) to create the zip files!`, "var(--green)");
+            return;
           }
-          const fh = await targetDir.getFileHandle("info.txt", { create: true });
-          const writable = await fh.createWritable();
-          await writable.write(content);
-          await writable.close();
-
-          r.status = "info.txt Ready";
-          saveRecords();
-          renderTable();
-          setStatus(`✅ Created info.txt inside '${targetDir.name}/'. Place your PDF & DWG there and drop into LUDARP Drawing Packager.exe!`, "var(--green)");
+          alert("Error: " + (data.error || "Could not create info.txt"));
           return;
         } catch (err) {
-          alert("Could not write to selected folder: " + err.message);
+          alert("Server error: " + err.message);
+          return;
         }
       }
 
-      // Fallback: download info.txt so user can save it to 00share
-      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "info.txt";
-      a.click();
-      URL.revokeObjectURL(url);
+      // 2. Fallback if opened as file:// without server
+      if (!connectedDirHandle) {
+        if (window.showDirectoryPicker) {
+          try {
+            connectedDirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+            const badge = document.getElementById("folderBadge");
+            badge.textContent = `Connected: ${connectedDirHandle.name}`;
+            badge.className = "badge badge-ok";
+          } catch (e) {
+            setStatus("Tip: Run 'python database_server.py' to write directly to 00share without picking folders!", "var(--amber)");
+            return;
+          }
+        } else {
+          alert("Run 'python database_server.py' so the website can write info.txt directly to your 00share folder.");
+          return;
+        }
+      }
 
-      r.status = "info.txt Ready";
-      saveRecords();
-      renderTable();
-      setStatus("✅ Downloaded info.txt. Save it in your 00share folder with your PDF & DWG, then drop into the .exe!", "var(--green)");
+      try {
+        let shareDir = connectedDirHandle;
+        if (connectedDirHandle.name.toLowerCase() !== "00share") {
+          const drgFolder = await connectedDirHandle.getDirectoryHandle(sanitize(r.drawingNo) || "DRAWING", { create: true });
+          shareDir = await drgFolder.getDirectoryHandle("00share", { create: true });
+        }
+        const fh = await shareDir.getFileHandle("info.txt", { create: true });
+        const writable = await fh.createWritable();
+        await writable.write(content);
+        await writable.close();
+
+        r.status = "info.txt Ready";
+        saveRecords();
+        renderTable();
+        loadSelected();
+        setStatus(`✅ Created '${r.drawingNo}/00share/info.txt' directly on disk. Place PDF & DWG there and run app.py or .exe!`, "var(--green)");
+      } catch (err) {
+        alert("Could not write to selected folder: " + err.message);
+      }
     }
 
-    function launchPackagerExe() {
+    function saveExePath() {
+      try {
+        localStorage.setItem("ludarp_default_exe_path", document.getElementById("exePath").value.trim());
+      } catch (e) {}
+    }
+
+    function loadExePath() {
+      try {
+        const saved = localStorage.getItem("ludarp_default_exe_path");
+        if (saved) document.getElementById("exePath").value = saved;
+      } catch (e) {}
+    }
+
+    async function launchPackagerScript() {
       const r = getSelected();
       if (!r) return;
-      const folderPath = r.path || "00share";
-      // Generate a 1-click Windows .bat launcher that opens LUDARP Drawing Packager.exe
-      const batContent = `@echo off\r\necho Opening LUDARP Drawing Packager and 00share folder...\r\nstart "" "LUDARP Drawing Packager.exe"\r\nif exist "${folderPath}" start "" "${folderPath}"\r\n`;
-      const blob = new Blob([batContent], { type: "text/plain" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Launch_Packager_${sanitize(r.drawingNo)}.bat`;
-      a.click();
-      URL.revokeObjectURL(url);
+      const customExe = document.getElementById("exePath").value.trim();
 
-      setStatus(`🚀 Downloaded launcher for ${r.drawingNo}. Place it next to LUDARP Drawing Packager.exe, or drag your 00share folder directly onto the .exe!`, "var(--blue)");
+      if (isLocalServer) {
+        try {
+          const res = await fetch("/api/launch_exe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ path: r.path, exe_path: customExe })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            setStatus(`🚀 Launched '${data.launched}' with '${r.path}'!`, "var(--blue)");
+            return;
+          }
+          alert("Error: " + (data.error || "Could not launch packager."));
+          return;
+        } catch (err) {
+          alert("Server error: " + err.message);
+          return;
+        }
+      }
+
+      alert("Run 'python database_server.py' to launch your LUDARP Drawing Packager.exe directly from this button!");
     }
 
     function setStatus(msg, color) {
@@ -664,6 +885,8 @@
       return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
 
+    loadExePath();
+    populateProjectDropdown();
     renderTable();
     loadSelected();
   </script>
