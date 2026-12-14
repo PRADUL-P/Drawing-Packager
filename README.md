@@ -11,7 +11,7 @@ A high-performance desktop engineering application built for civil engineers, st
 
 ## 🎥 Video Demonstration
 
-[![Watch the Demo Video](https://img.youtube.com/vi/OdTz4SFu0KI/maxresdefault.jpg)](https://youtu.be/OdTz4SFu0KI)
+[![Watch the Demo Video](video_thumbnail.jpg)](https://youtu.be/OdTz4SFu0KI)
 
 ▶️ **Click the image above or open this link to watch the complete workflow demo:**  
 👉 **[https://youtu.be/OdTz4SFu0KI](https://youtu.be/OdTz4SFu0KI)**
