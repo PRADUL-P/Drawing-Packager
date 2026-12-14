@@ -158,9 +158,9 @@ Drawing-Packager/
 │
 ├── LUDARP Drawing Packager.exe   # Standalone executable (1-click launch, no Python needed)
 ├── app.py                        # Main Python application source code (v3.0)
-├── database_demo.html            # Project Database -> 00share/info.txt methodology demo
 ├── zip-folder.ico                # Application & window icon
 ├── LUDARP Drawing Packager.spec  # PyInstaller build specification
+├── video_thumbnail.jpg           # Video demo thumbnail
 ├── QUALITY_PROCEDURE.md          # Quality Procedure & Dispatch SOP Manual
 ├── README.md                     # Comprehensive documentation & guide
 └── .gitignore                    # Clean repository configuration
@@ -184,7 +184,6 @@ Drawing-Packager/
 - ⚙️ **Packager Settings Page (`⚙️ Settings`):** Customize Date Format (default `YYYY-MM-DD`), Client–Date Separator (`_` or `-`), Default Packaging Mode, toggleable Fixed Output Folder, toggleable Default Input Folder, Auto-Open Output Folder toggle, and 1-click Clear History.
 - 🗂️ **Multi-Folder Batch Mode (Toggle ON/OFF):** Drop multiple drawing folders at once, review/edit Client & Project names inline per folder, save `info.txt` per folder, preview outputs, and batch-generate all packages in 1 click.
 - 🌗 **Single-Button Dark & Light Toggle:** Compact 1-button theme switcher (`☀️ Light` / `🌙 Dark`) in the header.
-- 🌐 **HTML Project Database Demo (`database_demo.html`):** Self-contained offline web demo showing the Project Database $\rightarrow$ `00share/info.txt` $\rightarrow$ `.exe` workflow.
 
 ### **v2.0**
 - 💎 **Modern Glassmorphism UI**: Re-engineered UI using CustomTkinter with frosted glass cards, rounded corners, subtle glows, and clean layouts.
